@@ -51,6 +51,7 @@ float THRUST_CALIBRATION_FACTOR = 0.4485; // The "steps per gram"
 
 float TORQUE_ZERO_OFFSET = 0.0;           
 float TORQUE_CALIBRATION_FACTOR = 1.0;  
+float TORQUE_ARM_LENGTH = 1.0;
 
 float gravity = 9.81;
 
@@ -300,8 +301,13 @@ void updateTorque() {
     float raw_average2 = torque_cell2.loadcellAccum / torque_cell2.loadcellCount;
     telem.torque = 0.0; // Προσωρινό 
 
-    // float grams1 = - (raw_average1 - TORQUE_ZERO_OFFSET) / TORQUE_CALIBRATION_FACTOR;
-    // float grams2 = - (raw_average2 - TORQUE_ZERO_OFFSET) / TORQUE_CALIBRATION_FACTOR;
+    float grams1 = - (raw_average1 - TORQUE_ZERO_OFFSET) / TORQUE_CALIBRATION_FACTOR;
+    float grams2 = - (raw_average2 - TORQUE_ZERO_OFFSET) / TORQUE_CALIBRATION_FACTOR;
+    
+    float force1_N = (grams1 / 1000.0) * gravity;
+    float force2_N = (grams2 / 1000.0) * gravity;
+
+    telem.torque = (force1_N + force2_N) * TORQUE_ARM_LENGTH;
 
     // Μηδενισμός για το επόμενο Publish
     torque_cell1.loadcellAccum = 0.0f;
